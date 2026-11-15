@@ -1,5 +1,22 @@
 # dplR 1.8.1 (development)
 
+* New `read.pos()` reads CooRecorder `.pos` files, one file or a
+  directory of them, without going through a CDendro `.rwl` export. Ring
+  widths are measured from the boundary coordinates at full precision, and
+  the earlywood and latewood widths, distance to pith, comments and point
+  coordinates are kept. Undated files are returned apart from dated ones,
+  with relative years. A file that cannot be read safely (older than
+  CooRecorder 7.8, coordinates not marked as millimeters, an unparseable
+  coordinate line) is listed with the reason, and the rest are still read.
+  `read.rwl(format = "pos")` returns the ring widths only, and
+  `format = "auto"` recognizes a `.pos` file by its `#DENDRO` first line.
+  Ported from Kevin Anchukaitis's `read_pos()` in dplPy, which was modeled
+  on Colin Maher's modendro package.
+
+* New `yrs.to.pith()` estimates a pith offset for `rcs()` from a distance
+  to pith and the innermost ring widths. It counts the innermost measured
+  ring as 1, as `rcs()` does; dplPy's `yrs_to_pith()` counts it as 0.
+
 * `ssf()` now puts each signal-free series back on its original mean by
   a ratio when indices are by division, as CRUST and dplPy's
   `preset = "crust"` do: the means are taken over years with more than

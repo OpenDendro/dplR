@@ -182,6 +182,7 @@ export("ads",
        "read.crn",
        "read.fh",
        "read.ids",
+       "read.pos",
        "read.rwl",
        "read.sheet",
        "read.tridas",
@@ -226,5 +227,6 @@ export("ads",
        "xdate.floater",
        "xdate.report",
        "xskel.ccf.plot",
-       "xskel.plot")
+       "xskel.plot",
+       "yrs.to.pith")
 

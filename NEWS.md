@@ -1,5 +1,18 @@
 # dplR 1.8.1 (development)
 
+* New function `sim.collection()` simulates a tree-ring collection from
+  Cook's linear aggregate model (age trend, climate, tree and core
+  noise, the tree's memory, disturbance) and plants dating errors in
+  it. It returns the measured widths as an `rwl` object with each
+  simulated component, so methods for detrending, chronology
+  building and crossdating can be checked against a known answer.
+  Options cover red and slow climate, differences among trees in
+  sensitivity and growth, competition, dead trees, heavy-tailed core
+  noise, and a spread that grows more slowly than the level. It is the
+  simulator used in the Learning to Love dplR book. With `digits = 2`,
+  the book's rounding, a given `seed` gives the same collection as the
+  book's version. The default here is `digits = 3`, or 0.001 mm.
+
 * `read.rwl()` now detects a DPL compact file that opens with title or
   comment lines. Detection looked for the compact column specification
   on line 1 only, while `read.compact()` reads every line before the

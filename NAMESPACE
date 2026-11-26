@@ -81,6 +81,7 @@ S3method(print, rwl.report)
 S3method(print, rwl.meta)
 S3method(print, rwl.check)
 S3method(print, xdate.report)
+S3method(print, sim.collection)
 S3method(format, xdate.report)
 S3method(summary, rwl.check)
 S3method(as.data.frame, rwl.check)
@@ -200,6 +201,7 @@ export("ads",
        "sens2",
        "series.rwl.plot",
        "sgc",
+       "sim.collection",
        "skel.plot",
        "spag.plot",
        "ssf",

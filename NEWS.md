@@ -41,6 +41,8 @@
   with relative years. A file that cannot be read safely (older than
   CooRecorder 7.8, coordinates not marked as millimeters, an unparseable
   coordinate line) is listed with the reason, and the rest are still read.
+  Seasonwood or crack points after the innermost ring boundary, a sign
+  that CooRecorder saved points out of order, are dropped with a warning.
   `read.rwl(format = "pos")` returns the ring widths only, and
   `format = "auto"` recognizes a `.pos` file by its `#DENDRO` first line.
   Ported from Kevin Anchukaitis's `read_pos()` in dplPy, which was modeled

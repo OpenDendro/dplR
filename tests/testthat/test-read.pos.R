@@ -103,6 +103,19 @@ test_that("more than one seasonwood point in a ring gives NA and a warning", {
     expect_equal(p$ew["1999", 1] + p$lw["1999", 1], 2)
 })
 
+test_that("points after the innermost boundary are dropped with a warning", {
+    ## a W and a gap point stranded inside the last boundary: widths unchanged
+    f <- write.pos(c(simple.pts, "D6.5,0 #W#", "D7,0 #%gap"))
+    expect_warning(p <- read.pos(f), "2 seasonwood or crack points follow")
+    expect_equal(rev(p$rwl$SYN01A), c(1, 2, 3))
+    ## erroneous_order ends with 63 W points saved out of order
+    expect_warning(p <- read.pos(pos.file("erroneous_order.pos")),
+                   "erroneous_order: 63 seasonwood or crack points")
+    expect_equal(min(as.numeric(row.names(p$rwl))), 1960)
+    ## no warning for a clean file
+    expect_silent(read.pos(write.pos(simple.pts)))
+})
+
 test_that("a directory is read and unreadable files are listed", {
     expect_warning(p <- read.pos(pos.dir), "2 of 8")
     expect_equal(ncol(p$rwl), 6L)

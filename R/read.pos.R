@@ -32,7 +32,16 @@
 ##     dplPy a kept segment ending on a crack (gap) point in a ring with a W
 ##     point was counted in the whole ring but in neither part. Here ew + lw
 ##     equals the ring wherever both are given. A ring with more than one W
-##     point gets NA for both, with a warning, as modendro does.
+##     point gets NA for both, with a warning naming the years. modendro
+##     (checked Nov 2026) counts every point in a ring, so a crack's two gap
+##     points trip its test; it then sets ew and lw to NA for the whole
+##     series, and the message it builds is never issued. In complex_test
+##     that loses all 173 years over the cracks in 1861 and 1883.
+##   * W and gap points after the innermost boundary are all dropped, with a
+##     warning. modendro trims at most two and dplPy one. erroneous_order
+##     ends with 63 W points saved out of order; kept, they made a 147 mm
+##     "ring" inside the innermost boundary in modendro and moved its
+##     distance to pith.
 ##   * The pith offset from yrs.to.pith() follows dplR's convention (1 = pith
 ##     present), where dplPy's is 0.
 ##
@@ -40,9 +49,8 @@
 ## segment into the first gap point is kept, segments between gap points are
 ## dropped, and after a lone gap point the segment leaving it is dropped); the
 ## jump between the two points of a multipoint line is not growth; #ZEROn
-## repeats a point n times, giving n zero-width rings; a trailing W or gap
-## point is dropped; CooRecorder 7.8 is required, the first version to record
-## the pith position.
+## repeats a point n times, giving n zero-width rings; CooRecorder 7.8 is
+## required, the first version to record the pith position.
 
 read.pos <- function(path) {
     if (!is.character(path) || length(path) == 0L || anyNA(path))
@@ -260,8 +268,23 @@ pos.parse <- function(fname, series) {
     if (is.null(pts))
         stop("no coordinates")
     ## a W or gap point after the last boundary has no ring to belong to
-    while (nrow(pts) > 0L && pts$type[nrow(pts)] %in% c("W", "gap"))
+    n.trail <- 0L
+    while (nrow(pts) > 0L && pts$type[nrow(pts)] %in% c("W", "gap")) {
         pts <- pts[-nrow(pts), , drop = FALSE]
+        n.trail <- n.trail + 1L
+    }
+    if (n.trail > 0L)
+        warning(series, ": ", n.trail, " seasonwood or crack ",
+                ngettext(n.trail, "point follows", "points follow"),
+                " the innermost ring boundary and ",
+                ngettext(n.trail, "was", "were"), " dropped. ",
+                ngettext(n.trail, "It belongs", "They belong"),
+                " to no ring, which usually means CooRecorder saved the ",
+                "points out of order. In the rings they came from, ",
+                "earlywood and latewood are missing (W points) and a crack ",
+                "is measured through, not around (gap points). Plot $coords ",
+                "to check.",
+                call. = FALSE)
     row.names(pts) <- NULL
     n <- nrow(pts)
     is.bound <- pts$type %in% c("reg", "multi1")

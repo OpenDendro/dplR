@@ -73,7 +73,11 @@ read.pos(path)
 
   \subsection{Point order}{
     CooRecorder can save points out of order, which makes that series'
-    widths wrong. \code{read.pos} does not try to detect this. Plotting
+    widths wrong. \code{read.pos} does not try to detect this in general.
+    It does warn when seasonwood or crack points follow the innermost ring
+    boundary, a common sign of it: those points belong to no ring and are
+    dropped. In the rings they came from, earlywood and latewood are then
+    missing, and a crack is measured through it. Plotting
     \code{coords} (\code{y} against \code{x} for one series) shows whether
     the points step cleanly along the core.
   }

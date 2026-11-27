@@ -135,3 +135,57 @@ test_that("powt warns when rescale = TRUE gives values below zero", {
         })
     expect_false(any(grepl("below zero in", w, fixed = TRUE)))
 })
+
+test_that("boxcox = TRUE gives (x^p - 1)/p with the same powers", {
+    data(co021, package = "dplR", envir = environment())
+    for (m in c("cook", "universal")) {
+        plain <- suppressWarnings(powt(co021, method = m, return.power = TRUE))
+        bc <- suppressWarnings(powt(co021, method = m, boxcox = TRUE,
+                                    return.power = TRUE))
+        expect_identical(bc$power, plain$power)
+        expect_s3_class(bc$transformed.data, "rwl")
+        expect_identical(dimnames(bc$transformed.data), dimnames(co021))
+        p <- rep_len(bc$power, ncol(co021))
+        expect_equal(as.matrix(bc$transformed.data),
+                     sweep(sweep(as.matrix(co021)^rep(p, each = nrow(co021)),
+                                 2, 1), 2, p, "/"))
+    }
+    ## default unchanged
+    expect_identical(powt(co021), powt(co021, boxcox = FALSE))
+})
+
+test_that("boxcox = TRUE logs where p <= 0 and replaces zeros there", {
+    ## b = 1.4: spread grows faster than level, p < 0, so the series is logged
+    x <- simPowt(b = 1.4)
+    x[c(50, 120)] <- 0
+    res <- NULL
+    w <- capture_warnings(res <- powt(x, boxcox = TRUE, return.power = TRUE))
+    expect_lte(res$power, 0)
+    expect_true(any(grepl("log transformed", w)))
+    expect_true(any(grepl("2 zero rings", w)))
+    expect_false(any(grepl("-Inf", w)))
+    half <- min(x[x > 0]) / 2
+    expect_equal(res$transformed.data[c(50, 120)], rep(log(half), 2))
+    expect_true(all(is.finite(res$transformed.data)))
+    ## a series with p > 0 keeps its zeros as -1/p, finite, no substitution
+    y <- simPowt(b = 0); y[10] <- 0
+    r2 <- expect_silent(powt(y, boxcox = TRUE, return.power = TRUE))
+    expect_equal(r2$transformed.data[10], -1 / r2$power)
+})
+
+test_that("boxcox = TRUE replaces zeros only in logged series of a collection", {
+    a <- simPowt(b = 1.4, seed = 2); a[30] <- 0       # logged
+    b <- simPowt(b = 0, seed = 3); b[40] <- 0          # p > 0
+    rwl <- as.rwl(data.frame(a = a, b = b, row.names = 1601:2000))
+    res <- NULL
+    w <- capture_warnings(res <- powt(rwl, boxcox = TRUE, return.power = TRUE))
+    expect_true(any(grepl("1 zero ring in logged series \\(a\\)", w)))
+    expect_true(is.finite(res$transformed.data$a[30]))
+    expect_equal(res$transformed.data$b[40], -1 / res$power[["b"]])
+})
+
+test_that("boxcox and rescale cannot be used together", {
+    data(co021, package = "dplR", envir = environment())
+    expect_error(powt(co021, boxcox = TRUE, rescale = TRUE), "cannot be used together")
+    expect_error(powt(co021, boxcox = NA), "'boxcox' must be")
+})

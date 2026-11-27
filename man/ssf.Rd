@@ -44,9 +44,12 @@ ssf(rwl,
   change with their level, which is rarely true of raw ring widths, so use it on
   series transformed with \code{\link{powt}} (Cook and Peters 1997).  The
   stopping rule (\code{mad.threshold}) is in the units of the indices, and
-  \code{powt} returns x^p, which with a small power p shrinks the spread by
-  about p and makes the threshold easier to meet.  The Box-Cox form,
-  (x^p - 1)/p, keeps the transformed series in about log units. }
+  \code{powt} returns x^p by default, which with a small power p shrinks the
+  spread by about p and makes the threshold easier to meet.  The Box-Cox form,
+  (x^p - 1)/p, from \code{powt(boxcox = TRUE)}, keeps the transformed series
+  in about log units.  Subtraction
+  after a power transform is also the way past error [1]; see
+  \sQuote{Details}. }
 
   \item{biweight}{ a \code{logical} flag.  If \code{TRUE} (the default), every chronology in the loop is the Tukey's biweight robust mean of the indices; if \code{FALSE}, the arithmetic mean, which is CRUST's default.  If the biweight chronology is zero in any year, as happens when most series have a zero ring that year (\code{co021}), that iteration uses the arithmetic mean instead for every year, not only the zero ones, to avoid dividing by zero; \code{ssf} warns with the years and iterations, and the returned chronology has attribute \code{"meanSwitched"} giving the iterations (0 is the chronology before the loop).  See \code{\link{chron}}. }
 
@@ -94,7 +97,11 @@ This function creates a simple signal-free chronology that loosely follows the p
 
   Before dplR 1.8.1, step three added a constant for indices by division too, and there is no option to do so now; use an earlier version of dplR to reproduce a chronology made that way. In years where the chronology is low, step two inflates the signal-free measurements, and the constant could become large enough to push the narrowest and absent rings below zero; the curve in step five then reached zero or below and the function stopped with error [1]. In simulated collections the constant also added a false rise at the recent end that the ratio did not. On 100 random ITRDB collections, \code{ssf} with \code{method = "AgeDepSpline"} returned a chronology for 74 with the ratio against 44 with the constant, and with \code{method = "Spline"} for 67 against 42.
 
-  Error [1] can still happen, when the curve fitted to a series bends to zero or below. The function stops, naming the series, the iteration and the year. Because the cause often lies in the chronology, removing those series usually moves the failure to others, and \code{recode.zeros} does not prevent it. \code{curve.floor} lets the function continue (see below).
+  Error [1] can still happen, when the curve fitted to a series bends to zero or below. The function stops, naming the series, the iteration and the year. Because the cause often lies in the chronology, removing those series usually moves the failure to others, and \code{recode.zeros} does not prevent it.
+
+  Indices by subtraction after a power transform (Cook and Peters 1997) do not stop with error [1], and they are the way past it we recommend. Transform the measurements with \code{\link{powt}(rwl, boxcox = TRUE)} and run \code{ssf} with \code{difference = TRUE} (see the example). Use the Box-Cox form, (x^p - 1)/p, not the plain x^p that \code{powt} returns by default: with a small p, x^p shrinks the spread by about p, so the stopping rule is met easily. On 5,067 ITRDB ring-width collections (10 or more series, median series length 100 years or more), \code{ssf} by division at the defaults returned no converged chronology for 43\% with \code{method = "AgeDepSpline"} and 25\% with \code{method = "Spline"}. By subtraction after a Box-Cox transform with a power for each series (\code{powt(method = "cook", boxcox = TRUE)}, the default method), it converged on 98.6\% and 98.7\%.
+
+  \code{curve.floor} lets the function continue with indices by division (see below). On the same collections, a floor of 0.02 and \code{crn.guard = 0.01} raised convergence by division to 82\% (\code{"AgeDepSpline"}) and 84\% (\code{"Spline"}). But 2\% of the runs with \code{"AgeDepSpline"} converged after running away, with the chronology above 10 where more than five series were present: the floored curves stopped changing, so the stopping rule was met. Convergence with a floor is not proof the chronology is sound; check the floored series.
 
   A curve can also reach zero in the first fit, before any signal-free step, when a spline bends down at the end of a series (as for series 644081 in \code{nm046}). \code{curve.floor} keeps every curve at or above a set value, as CRUST does with 0.02 mm, so the function can continue. The floor does not fix the curve. Dividing a ring by a floored curve can give a very large index (19 for 644081 in 1969), and how much of it reaches the chronology depends on the robust mean. The function warns whenever the floor is used, and the floored years are returned in the \code{"floored"} attribute and, with \code{return.info = TRUE}, in \code{flooredCurves}.
 
@@ -163,7 +170,7 @@ plot(wa082.sf, add.spline = TRUE, nyrs = 20)
 ## with the age-dependent spline, keeping the details. The first
 ## chronology (iteration 0) is the one detrend() and chron() give with
 ## the same curve, so the two can be compared directly.
-wa082.p <- powt(wa082, method = "universal")
+wa082.p <- powt(wa082, boxcox = TRUE)
 wa082.info <- ssf(wa082.p, method = "AgeDepSpline", difference = TRUE,
                   return.info = TRUE, verbose = FALSE)
 wa082.crn <- chron(detrend(wa082.p, method = "AgeDepSpline",
@@ -180,10 +187,14 @@ legend("topleft", legend = c("detrend and chron", "signal-free"),
 wa082.info$k
 wa082.info$MAD_Vec
 
-## A curve that reaches zero stops ssf with error [1]. curve.floor lets
-## it continue and reports what it raised.
+## A curve that reaches zero stops ssf with error [1].
 data(nm046)
 nm046.sf <- try(ssf(nm046, verbose = FALSE))
+## Indices by subtraction after a power transform in Box-Cox form do
+## not stop there. The Box-Cox form keeps the series in about log units.
+nm046.bc <- powt(nm046, boxcox = TRUE)
+nm046.pd <- ssf(nm046.bc, difference = TRUE, verbose = FALSE)
+## curve.floor lets division continue and reports what it raised.
 nm046.sf <- ssf(nm046, curve.floor = 0.02, verbose = FALSE)
 attr(nm046.sf, "floored")
 }

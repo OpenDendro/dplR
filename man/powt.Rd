@@ -7,7 +7,7 @@
 }
 \usage{
 powt(rwl, method = "cook", rescale = FALSE,
-     return.power=FALSE)
+     return.power=FALSE, boxcox = FALSE)
 }
 \arguments{
   \item{rwl}{a \code{data.frame}, typically of raw tree-ring widths series, such 
@@ -25,6 +25,12 @@ powt(rwl, method = "cook", rescale = FALSE,
 
   \item{return.power}{ \code{logical} flag.  If \code{TRUE} then the power 
   estimate(s) is returned. }
+
+  \item{boxcox}{ \code{logical} flag.  If \code{TRUE} the transform is
+  written in Box-Cox form, \eqn{(R^p - 1)/p}{(R^p - 1)/p}, or \eqn{\log R}{log R}
+  where \eqn{p \le 0}{p <= 0}, with zero rings in logged series set to half
+  the smallest ring above zero.  The powers are the same as with
+  \code{FALSE}.  Cannot be used with \code{rescale = TRUE}.  See details. }
 }
 \value{
   Either an object of class \code{c("rwl", "data.frame")} containing the 
@@ -75,6 +81,24 @@ powt(rwl, method = "cook", rescale = FALSE,
   is best kept for collections where one power is expected to suit every
   tree. Before \pkg{dplR} 1.8.1 the default was \code{method="universal"}.
   
+  With \code{boxcox = TRUE} each series is returned as
+  \eqn{(R^p - 1)/p}{(R^p - 1)/p}, the Box-Cox form of the same power. Within a
+  series this is \eqn{R^p}{R^p} up to a scale and a shift, so the powers and
+  the shape of each series are unchanged, but it differs in three ways that
+  matter for indices by subtraction (e.g., \code{detrend(difference = TRUE)}
+  or \code{ssf(difference = TRUE)}). It is continuous in p, reaching the log
+  as p goes to zero, so a series with p near zero is not set apart from one
+  that is logged. Near 1 mm it reads in about log units, whatever p is. And
+  with \code{method = "cook"} series with different powers stay on comparable
+  scales. Plain \eqn{R^p}{R^p} with a small p shrinks the spread by about p,
+  which makes a fixed stopping rule such as \code{ssf}'s \code{mad.threshold}
+  easy to meet. A zero ring has no log, so in a series that is logged
+  (\eqn{p \le 0}{p <= 0}) the zeros are set to half the smallest ring above
+  zero in \code{rwl}, with a warning giving the count and the series. In a
+  series with \eqn{p > 0}{p > 0} a zero becomes \eqn{-1/p}{-1/p} and is left
+  as it is. \code{rescale = TRUE} would undo the scale and shift that make the
+  Box-Cox form differ, so the two cannot be combined.
+
   The \code{rescale} argument will return the series with a mean and standard
   deviation that matches the input data. While this is a common convention,
   users should note that this can produce negative values which can be confusing
@@ -110,5 +134,9 @@ hist(summary(powtCook)$skew,
      breaks = seq(-2.25,2.25,by=0.25),
      main="Cook POWT",xlab="Skew")
 par(op) # restore graphical parameters
+
+## The Box-Cox form of the same powers, for indices by subtraction
+powtBC <- powt(zof.rwl, boxcox = TRUE)
+zof.rwi <- detrend(powtBC, method = "Spline", difference = TRUE)
 }
 \keyword{manip}

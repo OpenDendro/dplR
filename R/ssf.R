@@ -174,19 +174,19 @@
               domain = "R-dplR")
     }
     if (is.null(crn)) {
-      msg <- gettextf("[1] The detrending curve fitted to the measurements went to zero or below for %d series: %s. %s curve.floor = 0.02 (as in CRUST) keeps the curve above zero, at the cost of large indices there. See help (?ssf).",
+      msg <- gettextf("[1] The detrending curve fitted to the measurements went to zero or below for %d series: %s. %s Indices by subtraction after a power transform in Box-Cox form (powt(rwl, boxcox = TRUE), then ssf(difference = TRUE)) do not stop here and usually converge. curve.floor = 0.02 (as in CRUST) lets indices by division continue, but a floored curve can turn a narrow ring into a very large index, and a run that runs away can still meet the stopping rule. See help (?ssf).",
                       length(bad), paste(where, collapse = ", "), why,
                       domain = "R-dplR")
     } else {
       lo <- which.min(crn)
       how <- if (difference) "subtracting" else "dividing by"
       if (rescale != "additive") {
-        msg <- gettextf("[1] At iteration %d the curve fitted to the signal-free measurements went to zero or below for %d series: %s. %s The signal-free measurements are put back on each series' mean by a ratio and stay at or above zero, so the fitted curve itself bent below zero. The chronology's lowest value is %.4g, in %d. recode.zeros, which only moves absent rings from 0 to 0.001, does not prevent it. curve.floor = 0.02 (as in CRUST) keeps the curve above zero, at the cost of large indices there. See help (?ssf).",
+        msg <- gettextf("[1] At iteration %d the curve fitted to the signal-free measurements went to zero or below for %d series: %s. %s The signal-free measurements are put back on each series' mean by a ratio and stay at or above zero, so the fitted curve itself bent below zero. The chronology's lowest value is %.4g, in %d. recode.zeros, which only moves absent rings from 0 to 0.001, does not prevent it. Indices by subtraction after a power transform in Box-Cox form (powt(rwl, boxcox = TRUE), then ssf(difference = TRUE)) do not stop here and usually converge. curve.floor = 0.02 (as in CRUST) lets indices by division continue, but a floored curve can turn a narrow ring into a very large index, and a run that runs away can still meet the stopping rule. See help (?ssf).",
                         iteration, length(bad), paste(where, collapse = ", "),
                         why, crn[lo], yrs[lo], domain = "R-dplR")
         stop(msg, call. = FALSE)
       }
-      msg <- gettextf("[1] At iteration %d the curve fitted to the signal-free measurements went to zero or below for %d series: %s. %s The signal-free measurements are put back on each series' mean by adding a constant. Where the chronology is low (its lowest value is %.4g, in %d), %s it raises the signal-free measurements, the constant grows, and the narrowest and absent rings are pushed below zero. The cause is shared by the whole collection, so removing these series usually moves the failure to others, and recode.zeros, which only moves absent rings from 0 to 0.001, does not prevent it. curve.floor = 0.02 (as in CRUST) keeps the curve above zero, at the cost of large indices there. See help (?ssf).",
+      msg <- gettextf("[1] At iteration %d the curve fitted to the signal-free measurements went to zero or below for %d series: %s. %s The signal-free measurements are put back on each series' mean by adding a constant. Where the chronology is low (its lowest value is %.4g, in %d), %s it raises the signal-free measurements, the constant grows, and the narrowest and absent rings are pushed below zero. The cause is shared by the whole collection, so removing these series usually moves the failure to others, and recode.zeros, which only moves absent rings from 0 to 0.001, does not prevent it. Indices by subtraction after a power transform in Box-Cox form (powt(rwl, boxcox = TRUE), then ssf(difference = TRUE)) do not stop here and usually converge. curve.floor = 0.02 (as in CRUST) lets indices by division continue, but a floored curve can turn a narrow ring into a very large index, and a run that runs away can still meet the stopping rule. See help (?ssf).",
                       iteration, length(bad), paste(where, collapse = ", "),
                       why, crn[lo], yrs[lo], how, domain = "R-dplR")
     }

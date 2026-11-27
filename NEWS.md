@@ -21,6 +21,10 @@
   with warnings in place of the data. Detection now looks at the first
   line containing `~`, as the reader does.
 
+* `powt()` gains `boxcox`. With `boxcox = TRUE` each series is returned as (x^p - 1)/p, the Box-Cox form of the same power, or log(x) where p <= 0, and zero rings in logged series are set to half the smallest ring above zero, with a warning, in place of `-Inf`. The powers are unchanged. Within a series this is x^p up to a scale and a shift, but it reads in about log units whatever p is and keeps series with different powers on comparable scales; plain x^p with a small p shrinks the spread by about p, which makes `ssf()`'s fixed stopping rule easy to meet. It is the transform to use before indices by subtraction. It cannot be combined with `rescale = TRUE`, which undoes the difference. The default, `FALSE`, gives the same output as before.
+
+* `ssf()` error [1] (a fitted curve at or below zero) and its help page now point first to indices by subtraction after a power transform in Box-Cox form, `powt(rwl, boxcox = TRUE)` then `ssf(difference = TRUE)`, which does not stop there. `curve.floor` stays as the option for indices by division, with a warning that a floored run can run away and still meet the stopping rule. On 5,067 ITRDB ring-width collections, `ssf()` by division at the defaults returned no converged chronology for 43% (`"AgeDepSpline"`) and 25% (`"Spline"`); by subtraction after a Box-Cox transform with a power for each series it converged on 98.6% and 98.7%. The help examples on `nm046` and `wa082` use it.
+
 * `ssf()` gains `pos.slope`, used with `method = "AgeDepSpline"`, and
   it defaults to `FALSE` as in `detrend()`. `ssf()` used to fit the
   age-dependent spline with `pos.slope = TRUE`, with no way to change it,

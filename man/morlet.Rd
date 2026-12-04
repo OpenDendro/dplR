@@ -37,7 +37,7 @@ morlet(y1, x1 = seq_along(y1), p2 = NULL, dj = 0.25, siglvl = 0.95,
   has, so a white-noise test passes long periods easily.  To test
   against red noise, give the chronology's lag-one autocorrelation, or
   \code{\var{lag1} = NULL} to have it estimated with
-  \code{\link{acf}}.  Versions before 1.8.1 always tested against
+  \code{\link{acf}}.  Versions before 1.9.0 always tested against
   white noise.
 }
 \value{

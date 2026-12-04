@@ -2,7 +2,7 @@
 ## 1) all series are standardized using a spline with 50% FC at 'nyrs'
 ## years, unless they are indices already. Fowler & Boswijk made two
 ## sets of indices, with 20-year and with 200-year splines, and stripped
-## each. Until 1.8.1 this function applied the two one after the other
+## each. Until 1.9.0 this function applied the two one after the other
 ## to the same series, which is not what they did and comes to the
 ## 20-year spline alone: there is nothing left for the second to remove.
 ## 2) EPS of chronology with all series present

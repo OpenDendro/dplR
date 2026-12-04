@@ -113,7 +113,7 @@ strip.rwl(rwl, ids = NULL, verbose = FALSE, comp.plot = FALSE,
   chronology, detrend them as the chronology will be detrended and strip
   the indices.
 
-  Until version 1.8.1 the function applied the 20-year and the 200-year
+  Until version 1.9.0 the function applied the 20-year and the 200-year
   spline one after the other to the same series.  That was a misreading
   of the method, and came to the 20-year spline alone, because that
   leaves nothing for a 200-year spline to remove.  The indices differ

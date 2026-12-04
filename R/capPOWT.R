@@ -33,7 +33,7 @@ capPOWT <- function (rwl, rescale = FALSE, return.power=FALSE)
     #               positive power can remove that; the strongest standard
     #               transform is the log (the limit of x^p as p -> 0), so
     #               take logs, as method = "universal" does.
-    # Until dplR 1.8.1 this used p <- abs(1 - b). That turned b = 1.4 into
+    # Until dplR 1.9.0 this used p <- abs(1 - b). That turned b = 1.4 into
     # p = 0.4, a weaker transform than the series needs, in the wrong
     # direction, with no message.
     transf <- function(x) {

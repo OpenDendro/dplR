@@ -63,7 +63,7 @@ powt(rwl, method = "cook", rescale = FALSE,
   transformed with a warning that names it. Zero rings in a logged series
   become \code{-Inf}. The power returned with \code{return.power=TRUE} is
   the fitted \eqn{1 - b}{1 - b}, so a value at or below zero marks a
-  logged series. Before \pkg{dplR} 1.8.1 the power was
+  logged series. Before \pkg{dplR} 1.9.0 the power was
   \eqn{|1 - b|}{|1 - b|}, which gave such series a weak positive power.
 
   The procedure above is modified with \code{method="universal"} where all samples
@@ -79,7 +79,7 @@ powt(rwl, method = "cook", rescale = FALSE,
   much of the dependence in some series and over-correct others. For that
   reason \code{method="cook"} is the default, and \code{method="universal"}
   is best kept for collections where one power is expected to suit every
-  tree. Before \pkg{dplR} 1.8.1 the default was \code{method="universal"}.
+  tree. Before \pkg{dplR} 1.9.0 the default was \code{method="universal"}.
   
   With \code{boxcox = TRUE} each series is returned as
   \eqn{(R^p - 1)/p}{(R^p - 1)/p}, the Box-Cox form of the same power. Within a

@@ -6,7 +6,7 @@ context("function ssf")
 test_that("ssf names series, iteration and year when the curve goes <= 0", {
     data(co021, package = "dplR", envir = environment())
     ## co021 still stops; the message says the ratio kept the signal-free
-    ## measurements above zero (before 1.8.1 a constant was added and it
+    ## measurements above zero (before 1.9.0 a constant was added and it
     ## stopped at iteration 1)
     msg <- tryCatch(ssf(co021, recode.zeros = TRUE, verbose = FALSE),
                     error = conditionMessage)

@@ -42,7 +42,7 @@
   # only those years are scaled (step 4 puts raw values back in the rest),
   # and a series with fewer than two such years is not rescaled. dplPy's
   # preset = "crust" does the same. With differences it adds a constant.
-  # Before dplR 1.8.1 a constant was added for division too; it could push
+  # Before dplR 1.9.0 a constant was added for division too; it could push
   # narrow and absent rings below zero (error [1]), and in simulations it
   # added a false rise at the recent end. There is no argument for it.
   # crn.guard keeps the raw measurement in any year where the chronology is

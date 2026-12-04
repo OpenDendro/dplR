@@ -1,4 +1,4 @@
-# dplR 1.8.1 (development)
+# dplR 1.9.0 (development)
 
 * New function `sim.collection()` simulates a tree-ring collection from
   Cook's linear aggregate model (age trend, climate, tree and core

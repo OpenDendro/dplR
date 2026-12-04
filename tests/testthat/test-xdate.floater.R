@@ -88,7 +88,7 @@ test_that("xdate.floater takes n on its own, and the old defaults still date", {
   ## both at once is still an error
   expect_error(xdate.floater(master, x, n = 32, nyrs = 32, make.plot = FALSE,
                              verbose = FALSE), "cannot both be set")
-  ## the pre-1.8.1 defaults
+  ## the pre-1.9.0 defaults
   fo <- xdate.floater(master, x, nyrs = NULL, ar.order.max = NULL,
                       method = "spearman", make.plot = FALSE, verbose = FALSE)
   best <- fo$floaterCorStats[which.max(fo$floaterCorStats$r), ]

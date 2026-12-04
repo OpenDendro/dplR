@@ -3,7 +3,7 @@
 \alias{rwl.report}
 \title{Do some reporting on a RWL object (deprecated)}
 \description{
-  \code{rwl.report} is deprecated as of dplR 1.8.1 and will be removed in a
+  \code{rwl.report} is deprecated as of dplR 1.9.0 and will be removed in a
   future release. Use \code{\link{rwl.check}}, which opens with the same
   description of the collection (file and site, number of series, span,
   mean length, \acronym{AR1} and correlation with the master) and reports

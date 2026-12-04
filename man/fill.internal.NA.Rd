@@ -164,7 +164,7 @@ fill.internal.NA(x, fill = c("Mean", "Spline", "Linear", "Chron"),
   \code{\var{series}} filled as above.  It keeps the class and attributes
   of \code{\var{x}}: an \code{rwl} object comes back as an \code{rwl}
   object, with the record \code{\link{read.tucson}} attached to it.
-  Before dplR 1.8.1 the result was a plain \code{data.frame}.
+  Before dplR 1.9.0 the result was a plain \code{data.frame}.
 }
 \references{
   Cook, E. R. and Krusic, P. J.  Program \acronym{ARSTAN}: a tree-ring

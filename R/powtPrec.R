@@ -15,7 +15,7 @@
 ## 0.01 mm need two decimals; the few that happen to end in zero need
 ## fewer, and the mode ignores them.
 ##
-## Until dplR 1.8.1 each powt function had its own copy of a getprec()
+## Until dplR 1.9.0 each powt function had its own copy of a getprec()
 ## that used format() on the whole vector. format() pads every value to
 ## the same number of decimals, so one value with many decimals (a ring
 ## filled in by fill.internal.NA(), say) changed the precision for all of

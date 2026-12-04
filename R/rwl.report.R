@@ -1,5 +1,5 @@
 rwl.report <- function(rwl, small.thresh = NA, big.thresh = NA){
-  ## AGB Oct 2026: deprecated in 1.8.1. rwl.check() now opens with the same
+  ## AGB Oct 2026: deprecated in 1.9.0. rwl.check() now opens with the same
   ## description of the collection, and its findings cover the zeros, gaps
   ## and thresholds listed here. Two functions that both "look at my rwl"
   ## left users unsure which to run, and they did not always agree: a run of

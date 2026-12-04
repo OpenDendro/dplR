@@ -103,7 +103,7 @@ xdate.floater(rwl, series, series.name = "Unknown", min.overlap = 50,
   prewhitened with an autoregressive model of order at most 3, and the
   correlation is Pearson's: the same filtering and correlation as
   \code{\link{xdate.report}}, so a floater is dated the way the report
-  then checks it.  Before dplR 1.8.1 the defaults were no low-frequency
+  then checks it.  Before dplR 1.9.0 the defaults were no low-frequency
   filter, an AR order chosen by AIC with no cap, and Spearman's rho; pass
   \code{nyrs = NULL, ar.order.max = NULL, method = "spearman"} to get
   them back.

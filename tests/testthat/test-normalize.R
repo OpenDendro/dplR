@@ -129,8 +129,14 @@ test.normalize <- function() {
         expect_warning(dplR:::nyrs.rwi(y, 25, "Fu2b"),
                        "gives an index of", class = "dplR.log.spline")
         ## a series the log curve can't fix either still stops
-        expect_error(stiff(dplR:::nyrs.rwi(c(2, 0.5, 3), 32, "short")),
-                     "short.*does no better")
+        ## (one ring 300 times the rest: the last index is over 10 for
+        ## both curves). This used a 3-value series, which caps() could
+        ## not fit and returned unset memory for (CRAN valgrind, 1.9.0).
+        expect_error(stiff(dplR:::nyrs.rwi(c(rep(1, 7), 300), 32, "spike")),
+                     "spike.*does no better")
+        ## fewer than 4 values: the spline needs 4
+        expect_error(dplR:::nyrs.rwi(c(2, 0.5, 3), 32, "short"),
+                     "short has fewer than 4 values")
         ## an ordinary series is left alone
         data(co021, package = "dplR", envir = environment())
         expect_warning(dplR:::nyrs.rwi(co021[[1]], 32, "a"), NA)

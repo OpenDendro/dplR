@@ -83,3 +83,17 @@ test_that("crossdating functions refuse a zero nyrs", {
     ## xdate.report() used to exclude every series and return an empty report
     expect_error(dplR::xdate.report(co021, nyrs = 0), "single nonzero number")
 })
+
+test_that("caps() and ads() refuse series the Fortran cannot fit", {
+    ## Given 3 values the Fortran writes an error code into the first value
+    ## and leaves the rest unset; both used to return that as a curve.
+    expect_error(dplR::caps(c(1.2, 0.8, 1.1), nyrs = 2), "at least 4 data points")
+    expect_error(dplR::ads(c(1.2, 0.8, 1.1)), "at least 4 data points")
+    ## the Fortran work arrays hold at most 9003 values
+    expect_error(dplR::caps(rep(1, 9004)), "at most 9003 values")
+    expect_error(dplR::ads(rep(1, 9004)), "at most 9003 values")
+    ## 4 values is enough, and every value is set
+    y <- c(1.2, 0.8, 1.1, 0.9)
+    expect_true(all(is.finite(dplR::caps(y, nyrs = 4))))
+    expect_true(all(is.finite(dplR::ads(y, nyrs0 = 4))))
+})

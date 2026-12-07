@@ -11,7 +11,7 @@
 caps(y, nyrs = 32, f = 0.5)
 }
 \arguments{
-  \item{y}{ a \code{numeric} vector, typically a tree-ring series. }
+  \item{y}{ a \code{numeric} vector, typically a tree-ring series, of at least 4 and at most 9003 values. }
   \item{nyrs}{ a nonzero number giving an \code{\var{nyrs}}-year spline, which sets its rigidity. It can be given three ways. A value greater than one is in years, so 32 gives a 32-year spline. A value greater than zero and up to one is a proportion of the length of the series, so 0.67 gives 0.67 * length(y), often called a 2/3 spline in the tree-ring literature, and 1 gives the full length. A negative value is a percent of the length of the series, as in ARSTAN, so -67 also gives a 67\% spline. When \code{\var{f}} is kept constant, a larger \code{\var{nyrs}} produces a more rigid spline.}
   \item{f}{ a number between 0 and 1 giving the frequency response at a wavelength of \code{\var{nyrs}} years.  When \code{\var{nyrs}} is kept constant, a smaller \code{\var{f}} produces a more rigid spline: At one extreme, \code{\var{f} = 0} causes the function to return the least-squares straight line fit to the data.  At the other extreme, as \code{\var{f}} approaches 1 the result approaches the natural spline, i.e. the function outputs \code{\var{y}}. The default value is 0.5 and shouldn't be changed without a good reason.}
 }

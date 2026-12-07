@@ -1,4 +1,9 @@
-# dplR 1.9.0 (development)
+# dplR 1.9.1
+
+* `caps()` and `ads()` returned memory that was never set as a fitted curve when given a series of 3 values. The spline needs at least 4; given 3 it reported an error code, which neither function checked for. Both now stop with a message. Their check for the spline's other failure, a band matrix that is not positive definite, never matched and now stops too. A series of 3 values reached `caps()` through the crossdating functions' `nyrs` spline, which now also needs 4 values. Found by CRAN's valgrind check.
+* `caps()` and `ads()` stop on a series longer than 9003 values, the most the spline's work arrays hold. `caps()` had no limit and `ads()` allowed 10,000, so a longer series wrote past the end of those arrays.
+
+# dplR 1.9.0
 
 ChangeLog has the full record, with the reasons for each change.
 

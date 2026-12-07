@@ -17,8 +17,14 @@
 
   nobs <- length(y)
   
-  ## quick error check
-  if (nobs < 3) stop("there must be at least 3 data points")
+  ## AGB Dec 2026: the Fortran needs at least 4 values. Given 3 it wrote
+  ## an error code into the first value and returned, the rest of the
+  ## result was never set, and caps() handed back that memory as a curve
+  ## (found by CRAN's valgrind check on 1.9.0).
+  if (nobs < 4) stop("there must be at least 4 data points")
+  ## The Fortran's work array has 9001 rows and uses n - 2 of them. A
+  ## longer series would write past its end.
+  if (nobs > 9003) stop("the spline can be fitted to at most 9003 values")
   
   if(!is.numeric(f) || length(f) != 1 || f < 0 || f > 1)
     stop("'f' must be a number between 0 and 1")
@@ -49,18 +55,29 @@
   if(nyrs > nobs)
     warning("Spline stiffness (nyrs) is greater than the length of series (y)")
 
-  # some error checks
+  ## f = 1 is the natural spline, which passes through the data. The
+  ## Fortran cannot fit it (the smoothing parameter is infinite), so
+  ## return the data without calling it.
+  if(f == 1){
+    return(y)
+  }
+
   ySpl <-.Call(dplR.c_caps_f,
                y = as.double(y),
                n=as.integer(nobs),
                stiffness = as.integer(nyrs),
                pct = as.double(f),
                res = as.double(rep(0,nobs)))
-  if(length(ySpl)==1 && ySpl == 9999){
-    stop("SBR matrix not positive definite")
+  ## The Fortran reports a failure by writing a code into the first value
+  ## and returning without the rest: -9998 for fewer than 4 values (caught
+  ## above) and -9999 when the band matrix is not positive definite. This
+  ## used to test for a single value of 9999, which never matched, so a
+  ## failed fit came back looking like a curve.
+  if(ySpl[1] == -9998){
+    stop("there must be at least 4 data points")
   }
-  if(f==1){
-    ySpl <- y
+  if(ySpl[1] == -9999){
+    stop("the spline could not be fitted (SBR matrix not positive definite)")
   }
   return(ySpl)
 }

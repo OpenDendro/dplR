@@ -161,7 +161,8 @@ fillInternalNA.chron <- function(x, series, nyrs, min.series) {
         y <- m[, j]
         ok <- which(!is.na(y))
         n.ok <- length(ok)
-        if (n.ok < 3) {
+        ## caps() needs a span of at least 4 years
+        if (n.ok < 3 || ok[n.ok] - ok[1] + 1 < 4) {
             no.curve <- c(no.curve, colnames(m)[j])
             next
         }
@@ -178,7 +179,7 @@ fillInternalNA.chron <- function(x, series, nyrs, min.series) {
     idx <- m / curves
     bad <- intersect(names(gaps), no.curve)
     if (length(bad) > 0) {
-        stop(gettextf("fill = \"Chron\" cannot fit a growth curve to: %s. The series has fewer than 3 measurements, or its %s-year spline is not above zero throughout. Fill it another way, or leave it out of 'series'",
+        stop(gettextf("fill = \"Chron\" cannot fit a growth curve to: %s. The series has fewer than 3 measurements, spans fewer than 4 years, or its %s-year spline is not above zero throughout. Fill it another way, or leave it out of 'series'",
                       paste(bad, collapse=", "), format(nyrs)),
              call.=FALSE)
     }

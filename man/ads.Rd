@@ -10,7 +10,7 @@
 ads(y, nyrs0 = 50, pos.slope = TRUE)
 }
 \arguments{
-  \item{y}{ a \code{numeric} vector, typically a tree-ring series. }
+  \item{y}{ a \code{numeric} vector, typically a tree-ring series, of at least 4 and at most 9003 values. }
   \item{nyrs0}{ a number greater than one, affecting the rigidity of the
     initial spline.  A larger \code{\var{nyrs0}} produces a more 
     rigid spline.}

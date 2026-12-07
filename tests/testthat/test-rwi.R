@@ -329,48 +329,63 @@ test_that("functions that take either are quiet about both", {
     expect_s3_class(dplR:::check.rwl.rwi(r), "rwi")
 })
 
+## strip.rwl() searches series by series, so each call takes a while.
+## These tests share the default runs on wa082 and anos1.
+data(wa082, package = "dplR", envir = environment())
+data(anos1, package = "dplR", envir = environment())
+wa082ids <- autoread.ids(wa082)
+## the default strip of wa082 (a 20-year spline) and what it printed
+wa082stripOut <- capture.output(
+    wa082strip <- suppressWarnings(strip.rwl(wa082, ids = wa082ids)))
+## the default strip of anos1, keeping its warnings and messages
+anos1Warnings <- character(0)
+anos1Messages <- character(0)
+capture.output(anos1strip <- withCallingHandlers(strip.rwl(anos1),
+    warning = function(w) {
+        anos1Warnings <<- c(anos1Warnings, conditionMessage(w))
+        invokeRestart("muffleWarning")
+    },
+    message = function(m) {
+        anos1Messages <<- c(anos1Messages, conditionMessage(m))
+        invokeRestart("muffleMessage")
+    }))
+
 test_that("strip.rwl() detrends widths once, with a spline of nyrs years", {
     ## anos1's series are all under 200 years: the second, 200-year pass
     ## there used to be warned about every one of them
-    data(anos1, package = "dplR")
-    expect_no_warning(capture.output(res <- suppressMessages(strip.rwl(anos1))))
-    expect_identical(attr(res, "dplR.strip")$nyrs, 20)
+    expect_length(anos1Warnings, 0L)
+    expect_identical(attr(anos1strip, "dplR.strip")$nyrs, 20)
     ## and says which spline it used, since indices are the better thing
     ## to give it
-    expect_message(capture.output(strip.rwl(anos1)), "20-year spline")
+    expect_true(any(grepl("20-year spline", anos1Messages)))
     expect_message(capture.output(suppressWarnings(strip.rwl(anos1, nyrs = 200))),
                    "200-year spline")
-    expect_identical(attr(res, "dplR.strip")$stats$eps[1],
+    expect_identical(attr(anos1strip, "dplR.strip")$stats$eps[1],
                      rwi.stats(detrend(anos1, method = "Spline", nyrs = 20))$eps)
     ## a stiffer spline is the caller's to ask for, and changes the answer
-    data(wa082, package = "dplR")
-    ids <- autoread.ids(wa082)
-    capture.output(r20 <- suppressWarnings(strip.rwl(wa082, ids = ids)))
-    capture.output(r200 <- suppressWarnings(strip.rwl(wa082, ids = ids, nyrs = 200)))
+    capture.output(r200 <- suppressWarnings(strip.rwl(wa082, ids = wa082ids, nyrs = 200)))
     expect_identical(attr(r200, "dplR.strip")$nyrs, 200)
     expect_gt(length(attr(r200, "dplR.strip")$removed),
-              length(attr(r20, "dplR.strip")$removed))
+              length(attr(wa082strip, "dplR.strip")$removed))
 })
 
 test_that("strip.rwl() strips indices as they are and returns indices", {
-    data(wa082, package = "dplR")
-    ids <- autoread.ids(wa082)
     rwi <- suppressWarnings(detrend(wa082, method = "Spline", nyrs = 20))
-    expect_no_warning(capture.output(res <- strip.rwl(rwi, ids = ids)))
-    expect_no_message(capture.output(strip.rwl(rwi, ids = ids)))
+    expect_no_warning(expect_no_message(
+        capture.output(res <- strip.rwl(rwi, ids = wa082ids))))
     expect_s3_class(res, "rwi")
     cost <- attr(res, "dplR.strip")
     expect_identical(cost$nyrs, NA_real_)
-    expect_identical(cost$stats$eps[1], rwi.stats(rwi, ids)$eps)
+    expect_identical(cost$stats$eps[1], rwi.stats(rwi, wa082ids)$eps)
     ## the same series go as when the widths are detrended that way here
-    capture.output(raw <- suppressWarnings(strip.rwl(wa082, ids = ids, nyrs = 20)))
-    expect_identical(cost$removed, attr(raw, "dplR.strip")$removed)
-    expect_identical(names(res), names(raw))
+    ## (the default nyrs is 20)
+    expect_identical(cost$removed, attr(wa082strip, "dplR.strip")$removed)
+    expect_identical(names(res), names(wa082strip))
     ## and they are the indices given, not detrended again
     attr(res, "dplR.strip") <- NULL
     expect_equal(res, rwi[names(res)])
     ## nyrs has nothing to act on
-    expect_warning(capture.output(strip.rwl(rwi, ids = ids, nyrs = 200)),
+    expect_warning(capture.output(strip.rwl(rwi, ids = wa082ids, nyrs = 200)),
                    "'nyrs' is not used")
 })
 
@@ -378,12 +393,7 @@ test_that("strip.rwl() can remove a series that leaves years empty", {
     ## Taking a series out of an rwi with "[" trims the years it alone
     ## covered, so the removed series no longer lined up with the rest
     ## when strip.rwl() tried putting it back.
-    data(wa082, package = "dplR")
-    ids <- autoread.ids(wa082)
-    pdf(NULL)
-    on.exit(dev.off())
-    capture.output(
-        res <- suppressWarnings(strip.rwl(wa082, ids = ids, comp.plot = TRUE)))
+    res <- wa082strip
     expect_s3_class(res, "rwl")
     expect_lt(ncol(res), ncol(wa082))
     expect_true(all(names(res) %in% names(wa082)))
@@ -393,11 +403,22 @@ test_that("strip.rwl() can remove a series that leaves years empty", {
     expect_equal(res, kept)
 })
 
+test_that("strip.rwl(comp.plot = TRUE) draws the year-by-year comparison", {
+    ## Slow (rwi.stats() twice for every year, about 5 s on wa082), so not
+    ## run on CRAN. The removed series used to put this comparison on the
+    ## wrong years.
+    skip_on_cran()
+    pdf(NULL)
+    on.exit(dev.off())
+    capture.output(
+        res <- suppressWarnings(strip.rwl(wa082, ids = wa082ids, comp.plot = TRUE)))
+    expect_identical(names(res), names(wa082strip))
+})
+
 test_that("strip.rwl() records what the stripping cost", {
-    data(wa082, package = "dplR")
-    ids <- autoread.ids(wa082)
-    out <- capture.output(
-        res <- suppressWarnings(strip.rwl(wa082, ids = ids)))
+    res <- wa082strip
+    out <- wa082stripOut
+    ids <- wa082ids
     cost <- attr(res, "dplR.strip")
     expect_identical(cost$removed, setdiff(names(wa082), names(res)))
     expect_identical(cost$stats$series, c(ncol(wa082), ncol(res)))
@@ -427,8 +448,7 @@ test_that("strip.rwl() records what the stripping cost", {
 })
 
 test_that("strip.rwl() that removes nothing says so in the record", {
-    data(anos1, package = "dplR")
-    capture.output(res <- suppressWarnings(strip.rwl(anos1)))
+    res <- anos1strip
     cost <- attr(res, "dplR.strip")
     expect_identical(cost$removed, character(0))
     expect_identical(cost$stats$eps[1], cost$stats$eps[2])

@@ -264,8 +264,8 @@ nyrs.rwi <- function(x, nyrs, name) {
         stop(gettextf("series %s has internal NA values, and the 'nyrs' spline needs an unbroken series. Fill them with fill.internal.NA(), remove the series, or use 'n' instead of 'nyrs'",
                       name, domain = "R-dplR"), call. = FALSE)
     }
-    if (length(span) < 3) {
-        stop(gettextf("series %s has fewer than 3 values, too few to fit the 'nyrs' spline. Remove the series, or use 'n' instead of 'nyrs'",
+    if (length(span) < 4) {
+        stop(gettextf("series %s has fewer than 4 values, too few to fit the 'nyrs' spline. Remove the series, or use 'n' instead of 'nyrs'",
                       name, domain = "R-dplR"), call. = FALSE)
     }
     y <- as.numeric(x[span])

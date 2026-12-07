@@ -41,7 +41,7 @@
       real(kind = c_double), intent(in)  :: pct !input
       real(kind = c_double), intent(out) :: res  !output
       integer, parameter :: dp = kind(1d0)
-      real(dp) v,arg,rn,d1,d2,a,c1,c2,p,pi,sum,pp
+      real(dp) v,arg,rn,d1,d2,a,c1,c2,p,pi,sum
       integer i,j,k,l,m,imncp1,i1,i2,iw,k1,kl,jm1,n1,nm2,nc,nc1,ncp1
       dimension a(9001,4),c1(4),c2(3),y(n),res(n)
       data c1 /1.d0,-4.d0,6.d0,-2.d0/
@@ -55,7 +55,6 @@
       v=dble(stiffness)
       arg=(2.d0*pi)/v
 !      p=(6.d0*(cos(arg)-1.d0)**2.d0)/(cos(arg)+2.d0)
-      pp=sngl(p) ! this doesn't do anything, right?
       p=((1.d0/(1.d0-pct)-1.d0)*6.d0*(cos(pi*2.d0/v)-1.d0)**2)/(cos(pi*2.d0/v)+2.d0)
 !cc      p2=(6.d0*(cos(arg)-1.d0)**2.d0)/((2.d0**0.5d0-1.d0)*
 !cc     *		(sqrt(arg)+2.d0))

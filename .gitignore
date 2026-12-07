@@ -12,3 +12,5 @@ src/symbols.rds
 inst/doc
 *.Rcheck
 00_PLAN-read.sheet.md
+tests/testthat/Rplots*.pdf
+revdep/

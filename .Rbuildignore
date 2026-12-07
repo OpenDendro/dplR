@@ -39,3 +39,4 @@
 ^vignettes/.*\.html$
 ^vignettes/figure(/.*)?$
 ^vignettes/Rplots.*\.pdf$
+^tests/testthat/Rplots.*\.pdf$

@@ -182,10 +182,8 @@ tail(srwl)
 attr(srwl, "dplR.strip")$removed
 attr(srwl, "dplR.strip")$stats
 ## strip the indices the chronology will be built from
-data(wa082)
-wa082.ids <- autoread.ids(wa082)
-wa082.rwi <- detrend(wa082, method = "Spline")
-srwi <- strip.rwl(wa082.rwi, ids = wa082.ids)
+anos1.rwi <- detrend(anos1, method = "Spline")
+srwi <- strip.rwl(anos1.rwi, ids = anos1.ids)
 attr(srwi, "dplR.strip")$stats
 }
 \author{

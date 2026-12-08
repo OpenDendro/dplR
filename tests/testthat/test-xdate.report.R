@@ -96,6 +96,7 @@ test.xdate.report <- function() {
     })
 
     test_that("hard inputs give a report, not an error", {
+        skip_on_cran()
         ## two series: no master, descriptive statistics only
         r <- xdate.report(co021[, 1:2], check = FALSE)
         expect_null(r$flags)

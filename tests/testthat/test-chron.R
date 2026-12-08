@@ -45,6 +45,7 @@ test.chron <- function() {
 test.chron()
 
 test_that("chron.ars builds the ARSTAN chronology from the residual one", {
+    skip_on_cran()
     lag1 <- function(x) {
         x <- x[!is.na(x)]
         cor(x[-1], x[-length(x)])

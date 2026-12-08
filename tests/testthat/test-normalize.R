@@ -147,6 +147,7 @@ test.normalize <- function() {
     ## normalize1() or normalize.xdate(). These check that the argument
     ## arrives intact in each function.
     test_that("the functions pass n and nyrs through intact", {
+        skip_on_cran()
         expect_error(corr.rwl.seg(rwl, seg.length = 100, n = 33,
                                   make.plot = FALSE), NA)
         expect_error(corr.series.seg(rest, series, seg.length = 100,

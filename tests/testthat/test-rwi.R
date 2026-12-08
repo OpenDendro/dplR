@@ -289,6 +289,7 @@ test_that("functions that want widths warn when given indices", {
 })
 
 test_that("functions that want indices warn when given widths", {
+    skip_on_cran()
     expect_warning(chron(ca533), "chron\\(\\) wants ring-width indices")
     expect_warning(rwi.stats(ca533),
                    "rwi.stats\\(\\) wants ring-width indices.*0.350")
@@ -309,6 +310,7 @@ test_that("functions that want indices warn when given widths", {
 })
 
 test_that("functions that take either are quiet about both", {
+    skip_on_cran()
     r <- detrend(ca533, method = "Spline")
     ## Spearman's ties warning is not about the class, so only the class
     ## warnings are looked for.
@@ -351,6 +353,7 @@ capture.output(anos1strip <- withCallingHandlers(strip.rwl(anos1),
     }))
 
 test_that("strip.rwl() detrends widths once, with a spline of nyrs years", {
+    skip_on_cran()
     ## anos1's series are all under 200 years: the second, 200-year pass
     ## there used to be warned about every one of them
     expect_length(anos1Warnings, 0L)
@@ -370,6 +373,7 @@ test_that("strip.rwl() detrends widths once, with a spline of nyrs years", {
 })
 
 test_that("strip.rwl() strips indices as they are and returns indices", {
+    skip_on_cran()
     rwi <- suppressWarnings(detrend(wa082, method = "Spline", nyrs = 20))
     expect_no_warning(expect_no_message(
         capture.output(res <- strip.rwl(rwi, ids = wa082ids))))

@@ -71,6 +71,7 @@ test_that("corr.rwl.seg() gives a too-short series NA overall and names it", {
 })
 
 test_that("every 50-year window of ca533 goes through both functions", {
+    skip_on_cran()
     for (s in seq(626, 1934, by = 25)) {
         xw <- suppressMessages(window(ca533, s, s + 49))
         if (ncol(xw) < 2) next

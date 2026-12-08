@@ -247,10 +247,10 @@ rbind(pearson = rwi.stats(perfect, sim$ids, prewhiten = TRUE,
                            prewhiten = TRUE)[, c("rbar.wt", "rbar.bt")])
 ```
 
-These values come from a single collection. The same check, repeated over twenty collections, follows.
+These values come from a single collection. The same check, repeated over five collections, follows.
 
 ```{r agree-many}
-agree <- sapply(1:20, function(seed) {
+agree <- sapply(1:5, function(seed) {
   coll <- sim.collection(seed = seed, release = NULL, event = NULL,
                        errors = NULL)
   indices <- as.rwi(exp(coll$truth$memory.noise[rownames(coll$rwl), ]))
@@ -267,7 +267,7 @@ round(rowMeans(agree), 3)
 spearmanOf <- function(r) 6 / pi * asin(r / 2)
 ```
 
-With Pearson's correlation, the twenty collections average `r f3(rowMeans(agree)["pearson.wt"])` within trees and `r f3(rowMeans(agree)["pearson.bt"])` between trees. The targets are 0.6 and 0.4. The values are a little low because `rwi.stats()` fits its own AR model to each core and works on indices, while the parts were built on the log scale. `rwi.stats()` also uses Spearman's correlation by default. On normal data, a Pearson correlation $r$ corresponds to a Spearman correlation of about $(6/\pi)\arcsin(r/2)$, which is slightly smaller [@Moran1948]. As Spearman's, targets of 0.6 and 0.4 are about `r f3(spearmanOf(0.6))` and `r f3(spearmanOf(0.4))`. These differences should be considered when a statistic is compared with its target.
+With Pearson's correlation, the five collections average `r f3(rowMeans(agree)["pearson.wt"])` within trees and `r f3(rowMeans(agree)["pearson.bt"])` between trees. The targets are 0.6 and 0.4. The values are a little low because `rwi.stats()` fits its own AR model to each core and works on indices, while the parts were built on the log scale. `rwi.stats()` also uses Spearman's correlation by default. On normal data, a Pearson correlation $r$ corresponds to a Spearman correlation of about $(6/\pi)\arcsin(r/2)$, which is slightly smaller [@Moran1948]. As Spearman's, targets of 0.6 and 0.4 are about `r f3(spearmanOf(0.6))` and `r f3(spearmanOf(0.4))`. These differences should be considered when a statistic is compared with its target.
 
 ## Options for More Realistic Collections
 
@@ -283,7 +283,7 @@ The rescaling matters when a supplied series has variance at multidecadal or cen
 
 ```{r sens}
 sensBt <- sapply(c(0, 0.3, 0.6), function(sensSdlog) {
-  mean(sapply(1:20, function(seed) {
+  mean(sapply(1:5, function(seed) {
     coll <- sim.collection(seed = seed, sens.sdlog = sensSdlog, release = NULL,
                          event = NULL, errors = NULL)
     indices <- as.rwi(exp(coll$truth$memory.noise[rownames(coll$rwl), ]))
@@ -321,7 +321,7 @@ shrink <- sd(waveInside$truth$climate$climate) / sd(fastClimate + waveHere)
 
 With `climate.slow`, the year-to-year climate keeps its size and the wave keeps its amplitude of 0.15. With `climate`, the sum is rescaled, so both parts are multiplied by `r f2(shrink)`. The wave's amplitude drops to `r f3(0.15 * shrink)`, and the year-to-year climate shrinks by the same factor.
 
-`rbar.bt` sets the share of the year-to-year variance from climate. The slow part is shared by every tree too, so it adds to the correlation between trees, but only at long periods. The table gives the correlation between trees for the three collections, averaged over ten seeds. It is computed three ways. The column `perfect` uses perfect indices, `exp(sim$truth$memory.noise)`, without prewhitening. The column `prewhitened` uses the same indices prewhitened. The column `spline30` uses ring widths detrended with a 30-year spline and prewhitened.
+`rbar.bt` sets the share of the year-to-year variance from climate. The slow part is shared by every tree too, so it adds to the correlation between trees, but only at long periods. The table gives the correlation between trees for the three collections, averaged over five seeds. It is computed three ways. The column `perfect` uses perfect indices, `exp(sim$truth$memory.noise)`, without prewhitening. The column `prewhitened` uses the same indices prewhitened. The column `spline30` uses ring widths detrended with a 30-year spline and prewhitened.
 
 ```{r slow-rbar}
 rbarThreeWays <- function(coll) {
@@ -335,7 +335,7 @@ rbarThreeWays <- function(coll) {
     spline30 = rwi.stats(detrended, coll$ids, prewhiten = TRUE,
                          method = "pearson")$rbar.bt)
 }
-slowRbar <- sapply(1:10, function(seed) {
+slowRbar <- sapply(1:5, function(seed) {
   base <- sim.collection(seed = seed, release = NULL, event = NULL,
                          errors = NULL)
   fast <- setNames(base$truth$climate$climate, base$truth$climate$year)

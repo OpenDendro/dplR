@@ -207,10 +207,10 @@ fit2
 matplot(fit2$yrs, fit2$coef[, 1:3], type = "l", lty = 1,
         xlab = "Year", ylab = "Coefficient")
 
-## A chronology
+## A chronology, from 1500 on
 data(ca533)
 ca533.rwi <- detrend(rwl = ca533, method = "Spline")
-ca533.crn <- chron(ca533.rwi)
+ca533.crn <- window(chron(ca533.rwi), start = 1500)
 kalman.ar(ca533.crn, order = 10)
 
 ## The same, letting the innovation variance change

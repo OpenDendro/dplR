@@ -97,6 +97,23 @@ devtools::check_mac_release()  # CRAN's macOS machine (mac-builder), R-release
 # submission comments (Step 6). Typical explainable NOTEs: a new
 # maintainer email, a possibly misspelled word that is a proper name, or
 # "Days since last update" when resubmitting soon after a release.
+#
+# Check time. CRAN's incoming check must finish in under 10 minutes on
+# its Windows machine; 1.9.0 was held for going over (Uwe Ligges,
+# 2026-12-05). Open 00check.log from the win-builder R-devel link and add
+# the [Ns] times: incoming feasibility, R code, examples, tests, vignettes
+# and the two manuals. Installing is not timed, so aim for a sum of
+# 7 minutes or less. Windows runs about 4 to 6 times slower than a Mac,
+# and the same build can differ by 20 s or more between runs. If an
+# example is slow, examples_and_tests/dplR-Ex.timings lists each help
+# page; an elapsed time far above user + system means waiting (as the
+# wavelet.plot example did on R-devel through useRaster = NA, 198 s).
+#
+# What to cut: \donttest{} does not help, because --as-cran runs it.
+# \dontrun{} is skipped, but CRAN asks that it be kept for code that
+# cannot run in a check. Use smaller data in examples, fewer seeds in
+# vignette loops, and skip_on_cran() for slow, thorough tests (they still
+# run with devtools::test() and devtools::check(), which set NOT_CRAN).
 
 
 ##################################

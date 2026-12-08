@@ -55,6 +55,7 @@ test_that("the methods keep the class and the record", {
 })
 
 test_that("functions that want indices, and those that take either, are quiet", {
+    skip_on_cran()
     b <- bai.in(gp.rwl, d2pith = gp.d2pith)
     expect_length(class.warnings(crn <- chron(b)), 0L)
     expect_s3_class(crn, "crn")

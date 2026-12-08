@@ -142,6 +142,7 @@ test_that("print and plot run", {
 })
 
 test_that("the profile agrees with the fits it summarises", {
+    skip_on_cran()
     y <- sim.ar(200, c(0.5, -0.3), 4)
     lam <- 10^(-8:-1)
     for (pr in c("rw1", "rw2")) {
@@ -193,6 +194,7 @@ sim.het <- function(sds, seed, ar = c(0.5, -0.3)) {
 }
 
 test_that("a changing innovation variance is followed", {
+    skip_on_cran()
     sds <- seq(1, 3, length.out = 800)
     x <- sim.het(sds, 7)
     fit <- suppressMessages(kalman.ar(x, order = 2, variance = "varying"))

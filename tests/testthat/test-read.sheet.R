@@ -281,6 +281,7 @@ test_that("the gap record does not depend on verbose", {
 ### ------------------------------------------------------------------
 
 test_that("read.sheet returns the same nine provenance fields as read.tucson", {
+    skip_on_cran()
     ## The point of the shape being identical is that rwl.check() and anything
     ## else downstream never has to ask which reader made the object. Compared
     ## against a real Tucson file rather than a hand-written one, so the test

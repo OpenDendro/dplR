@@ -11,6 +11,34 @@ File: tests/testthat/test-rwi.R
    draws the plot; it never needed it. Every expectation is kept.
    test-rwi.R goes from 15.8 s to 8.1 s with NOT_CRAN unset.
 
+File: tests/testthat/test-bai.R, test-caps-nyrs.R, test-chron.R,
+      test-corr.rwl.seg.R, test-empty-series.R, test-kalman.ar.R,
+      test-normalize.R, test-read.sheet.R, test-redfit.R, test-rwi.R,
+      test-xdate.report.R
+-----------------------------------------------------------------
+ - Check time: the 15 slowest tests that repeat what faster tests
+   already cover (sweeps over windows, regression values, class
+   warnings, profile and variance fits in kalman.ar) call skip_on_cran().
+   They still run with devtools::test() and devtools::check(). With
+   NOT_CRAN unset the suite goes from 34 s to 21.5 s locally; all 634
+   tests pass with NOT_CRAN set. GitHub Actions runs R CMD check with
+   --no-tests, so these run only locally.
+
+File: man/strip.rwl.Rd, man/kalman.ar.Rd, man/profile.kalman.ar.Rd
+-----------------------------------------------------------------
+ - Check time: smaller examples. strip.rwl() strips anos1's indices
+   instead of detrending and stripping wa082; kalman.ar() fits the ca533
+   chronology from 1500 on; the profile example uses order 10 instead of
+   30. Locally the three take 0.75, 0.58 and 0.27 s (about 2.6, 1.7 and
+   1.2 s before; 7.3, 5.6 and 4.3 s on win-builder).
+
+File: vignettes/sim-collection.Rmd
+-----------------------------------------------------------------
+ - Check time: the three loops over seeds use 5 collections instead of
+   20, 3 x 20 and 10. Knitting goes from 10.7 s to 5.5 s locally. Every
+   statement in the text holds with 5 seeds; the averages move by at
+   most 0.015.
+
 File: man/wavelet.plot.Rd
 -----------------------------------------------------------------
  - Check time: on win-builder R-devel (2026-12-07) the wavelet.plot

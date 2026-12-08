@@ -60,6 +60,7 @@ test_that("detrend() passes a negative nyrs through to caps()", {
 ## spline resolves against that series' own length.
 
 test_that("crossdating functions take a negative nyrs as a percent", {
+    skip_on_cran()
     data(co021, package = "dplR", envir = environment())
     expect_equal(dplR::interseries.cor(co021, nyrs = -67),
                  dplR::interseries.cor(co021, nyrs = 0.67))

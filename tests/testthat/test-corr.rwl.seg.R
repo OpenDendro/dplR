@@ -141,6 +141,7 @@ test.corr.rwl.seg.masters <- function() {
     ## over every year, recompute each bin's correlation and best lag, and
     ## check corr.rwl.seg() gives the same.
     test_that("masters over the series' span give the same results", {
+        skip_on_cran()
         lag.max <- 5
         crs <- suppressWarnings(corr.rwl.seg(gp.rwl, bin.floor = 10,
                                              lag.max = lag.max,

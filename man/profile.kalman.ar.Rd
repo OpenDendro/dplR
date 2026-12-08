@@ -81,7 +81,7 @@
 \seealso{ \code{\link{kalman.ar}}, \code{\link{kalman.spec}} }
 \examples{
 ss <- datasets::sunspot.year
-fit <- kalman.ar(as.numeric(ss), yrs = as.numeric(time(ss)), order = 30,
+fit <- kalman.ar(as.numeric(ss), yrs = as.numeric(time(ss)), order = 10,
             lambda = 1e-3)
 pr <- profile(fit)
 pr

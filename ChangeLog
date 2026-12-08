@@ -11,6 +11,15 @@ File: tests/testthat/test-rwi.R
    draws the plot; it never needed it. Every expectation is kept.
    test-rwi.R goes from 15.8 s to 8.1 s with NOT_CRAN unset.
 
+File: man/wavelet.plot.Rd
+-----------------------------------------------------------------
+ - Check time: on win-builder R-devel (2026-12-07) the wavelet.plot
+   example took 198 s elapsed (12 s CPU); on R-release it took 3 s. It
+   called wavelet.plot(useRaster = NA), which on the pdf device of a
+   check sends the plot through rasterPlot() and a png device. The
+   examples now use the default useRaster = FALSE and draw the same
+   plot directly.
+
 File: R/caps.R, R/ads.R, src/capsc.c, src/adsc.c, src/capsf.f95,
       R/helpers.R, R/fill.internal.NA.R, man/caps.Rd, man/ads.Rd,
       tests/testthat/test-caps-nyrs.R, tests/testthat/test-normalize.R
